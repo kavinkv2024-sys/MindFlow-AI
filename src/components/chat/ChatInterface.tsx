@@ -23,14 +23,7 @@ type Message = {
 
 export function ChatInterface() {
   const [mounted, setMounted] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "initial",
-      role: "bot",
-      content: "Hello! I'm MindFlow AI. I'm here to listen and support you. How are you feeling today?",
-      timestamp: new Date(),
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [emergencyResources, setEmergencyResources] = useState<EmergencyResourceIdentificationOutput | null>(null);
@@ -38,6 +31,15 @@ export function ChatInterface() {
 
   useEffect(() => {
     setMounted(true);
+    // Initialize messages on client-side to avoid hydration mismatch with new Date()
+    setMessages([
+      {
+        id: "initial",
+        role: "bot",
+        content: "Hello! I'm MindFlow AI. I'm here to listen and support you. How are you feeling today?",
+        timestamp: new Date(),
+      },
+    ]);
   }, []);
 
   useEffect(() => {
@@ -103,6 +105,19 @@ export function ChatInterface() {
     }
   };
 
+  if (!mounted) {
+    return (
+      <div className="flex flex-col h-[calc(100vh-140px)] max-w-3xl mx-auto px-4 gap-4">
+        <Card className="flex-1 flex flex-col shadow-xl border-none overflow-hidden bg-white/50 backdrop-blur-sm animate-pulse">
+          <div className="flex-1 p-6 space-y-4">
+            <div className="h-12 w-3/4 bg-muted rounded-2xl" />
+            <div className="h-12 w-1/2 bg-muted rounded-2xl ml-auto" />
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-[calc(100vh-140px)] max-w-3xl mx-auto px-4 gap-4">
       {emergencyResources && (
@@ -162,7 +177,7 @@ export function ChatInterface() {
                   )}
                   
                   <span className="text-[10px] text-muted-foreground px-1 uppercase tracking-widest font-bold opacity-60">
-                    {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
+                    {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
               </div>
