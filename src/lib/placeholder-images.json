@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-wellness",
+      "description": "A calm person meditating in a serene natural environment.",
+      "imageUrl": "https://picsum.photos/seed/wellness1/1200/600",
+      "imageHint": "meditation serenity"
+    },
+    {
+      "id": "breathing-bg",
+      "description": "Abstract calming blue waves.",
+      "imageUrl": "https://picsum.photos/seed/breath/800/800",
+      "imageHint": "calm blue"
+    },
+    {
+      "id": "mood-bg",
+      "description": "Soft gradient showing emotional spectrum.",
+      "imageUrl": "https://picsum.photos/seed/mood/600/400",
+      "imageHint": "soft gradient"
+    }
+  ]
 }
