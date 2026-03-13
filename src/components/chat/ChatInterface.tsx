@@ -22,6 +22,7 @@ type Message = {
 };
 
 export function ChatInterface() {
+  const [mounted, setMounted] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "initial",
@@ -34,6 +35,10 @@ export function ChatInterface() {
   const [isLoading, setIsLoading] = useState(false);
   const [emergencyResources, setEmergencyResources] = useState<EmergencyResourceIdentificationOutput | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -157,7 +162,7 @@ export function ChatInterface() {
                   )}
                   
                   <span className="text-[10px] text-muted-foreground px-1 uppercase tracking-widest font-bold opacity-60">
-                    {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    {mounted ? msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
                   </span>
                 </div>
               </div>
