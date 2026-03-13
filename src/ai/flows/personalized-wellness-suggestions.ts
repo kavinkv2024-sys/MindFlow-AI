@@ -1,6 +1,7 @@
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for providing personalized wellness suggestions.
+ * It includes a retry mechanism to handle transient model availability issues.
  *
  * - providePersonalizedWellnessSuggestions - A function that offers personalized wellness tools.
  * - PersonalizedWellnessSuggestionsInput - The input type for the providePersonalizedWellnessSuggestions function.
@@ -54,8 +55,24 @@ const personalizedWellnessSuggestionsFlow = ai.defineFlow(
     outputSchema: PersonalizedWellnessSuggestionsOutputSchema,
   },
   async (input) => {
-    const { output } = await personalizedWellnessSuggestionsPrompt(input);
-    return output!;
+    let lastError;
+    const MAX_RETRIES = 3;
+    const INITIAL_DELAY = 1000;
+
+    for (let i = 0; i < MAX_RETRIES; i++) {
+      try {
+        const { output } = await personalizedWellnessSuggestionsPrompt(input);
+        if (output) return output;
+      } catch (error: any) {
+        lastError = error;
+        // If it's a 503 or transient error, wait and retry
+        if (i < MAX_RETRIES - 1) {
+          await new Promise((resolve) => setTimeout(resolve, INITIAL_DELAY * Math.pow(2, i)));
+          continue;
+        }
+      }
+    }
+    throw lastError || new Error('Failed to generate suggestions after multiple attempts.');
   }
 );
 

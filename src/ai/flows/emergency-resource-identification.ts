@@ -1,6 +1,7 @@
 'use server';
 /**
  * @fileOverview A Genkit flow for identifying severe distress in user messages and providing emergency mental health resources.
+ * It includes a retry mechanism to handle transient model availability issues.
  *
  * - emergencyResourceIdentification - A function that handles the distress detection and resource provision process.
  * - EmergencyResourceIdentificationInput - The input type for the emergencyResourceIdentification function.
@@ -64,11 +65,23 @@ const emergencyResourceIdentificationFlow = ai.defineFlow(
     outputSchema: EmergencyResourceIdentificationOutputSchema,
   },
   async (input) => {
-    const {output} = await emergencyResourceIdentificationPrompt(input);
-    if (!output) {
-      throw new Error('No output received from the AI model.');
+    let lastError;
+    const MAX_RETRIES = 3;
+    const INITIAL_DELAY = 1000;
+
+    for (let i = 0; i < MAX_RETRIES; i++) {
+      try {
+        const {output} = await emergencyResourceIdentificationPrompt(input);
+        if (output) return output;
+      } catch (error: any) {
+        lastError = error;
+        if (i < MAX_RETRIES - 1) {
+          await new Promise((resolve) => setTimeout(resolve, INITIAL_DELAY * Math.pow(2, i)));
+          continue;
+        }
+      }
     }
-    return output;
+    throw lastError || new Error('Failed to analyze distress after multiple attempts.');
   }
 );
 

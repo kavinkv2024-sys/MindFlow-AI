@@ -1,7 +1,7 @@
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for the AI chatbot conversation feature.
- * It allows users to chat with the AI about their feelings and concerns, receiving empathetic and helpful text-based responses.
+ * It includes a retry mechanism to handle transient model availability issues.
  *
  * - aiChatConversation - The main function to interact with the AI chatbot.
  * - AIChatConversationInput - The input type for the aiChatConversation function.
@@ -51,7 +51,22 @@ const aiChatConversationFlow = ai.defineFlow(
     outputSchema: AIChatConversationOutputSchema,
   },
   async (input) => {
-    const {output} = await aiChatConversationPrompt(input);
-    return output!;
+    let lastError;
+    const MAX_RETRIES = 3;
+    const INITIAL_DELAY = 1000;
+
+    for (let i = 0; i < MAX_RETRIES; i++) {
+      try {
+        const {output} = await aiChatConversationPrompt(input);
+        if (output) return output;
+      } catch (error: any) {
+        lastError = error;
+        if (i < MAX_RETRIES - 1) {
+          await new Promise((resolve) => setTimeout(resolve, INITIAL_DELAY * Math.pow(2, i)));
+          continue;
+        }
+      }
+    }
+    throw lastError || new Error('Failed to generate chat response after multiple attempts.');
   },
 );
